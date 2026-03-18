@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Área do Solicitante — HelpDesk TI</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">💻</div>
+      <div class="logo-text">HelpDesk TI <span>Sistema de Chamados</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <p class="nav-section-title">Menu</p>
+      <a class="nav-item active" onclick="mostrarAba('meusChamados')">
+        <span class="nav-icon">🎫</span> Meus Chamados
+      </a>
+      <a class="nav-item" onclick="mostrarAba('meusNotebooks')">
+        <span class="nav-icon">💼</span> Minhas Solicitações de Notebook
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="avatarLetra">?</div>
+        <div class="user-details">
+          <div class="user-name" id="nomeUsuario">—</div>
+          <div class="user-role">Solicitante</div>
+        </div>
+        <button class="btn-logout" onclick="logout()" title="Sair">⇥</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CONTEÚDO -->
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-title" id="topbarTitle">Meus Chamados</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" onclick="abrirModalChamado()">➕ Abrir Chamado</button>
+        <button class="btn btn-success" onclick="abrirModalNotebook()">💼 Solicitar Notebook</button>
+      </div>
+    </div>
+
+    <div class="page-container">
+
+      <!-- ABA: MEUS CHAMADOS -->
+      <div id="aba-meusChamados">
+        <div class="filter-bar">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input class="form-control" id="buscaChamados" placeholder="Buscar por título ou protocolo..." oninput="renderizarChamados()">
+          </div>
+          <select class="form-control" id="filtroPrioridade" onchange="renderizarChamados()">
+            <option value="">Todas as prioridades</option>
+            <option>Baixa</option><option>Média</option><option>Alta</option><option>Urgente</option>
+          </select>
+          <select class="form-control" id="filtroStatus" onchange="renderizarChamados()">
+            <option value="">Todos os status</option>
+            <option>Pendente</option><option>Em andamento</option><option>Finalizado</option>
+          </select>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📋 Chamados Abertos</span>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Protocolo</th>
+                  <th>Título</th>
+                  <th>Categoria</th>
+                  <th>Prioridade</th>
+                  <th>Data</th>
+                  <th>Status</th>
+                  <th>Técnico</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tabelaChamados">
+                <tr><td colspan="8" class="empty-state"><div class="empty-icon">🎫</div><p>Nenhum chamado encontrado.</p></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA: MEUS NOTEBOOKS -->
+      <div id="aba-meusNotebooks" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">💼 Solicitações de Notebook</span>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Protocolo</th>
+                  <th>Sala / Turma</th>
+                  <th>Data</th>
+                  <th>Horário</th>
+                  <th>Qtd</th>
+                  <th>Status</th>
+                  <th>Entrega</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tabelaNotebooks">
+                <tr><td colspan="8" class="empty-state"><div class="empty-icon">💼</div><p>Nenhuma solicitação encontrada.</p></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ABRIR CHAMADO -->
+<div class="modal-overlay" id="modalChamado">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">🎫 Abrir Novo Chamado</span>
+      <button class="modal-close" onclick="fecharModal('modalChamado')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Título do Chamado *</label>
+        <input class="form-control" id="ch_titulo" placeholder="Descreva brevemente o problema">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Categoria *</label>
+          <select class="form-control" id="ch_categoria">
+            <option value="">Selecione...</option>
+            <option>Internet</option>
+            <option>Computador não liga</option>
+            <option>Impressora</option>
+            <option>Sistema</option>
+            <option>Projetor</option>
+            <option>Acesso/login</option>
+            <option>Outro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Prioridade *</label>
+          <select class="form-control" id="ch_prioridade">
+            <option value="">Selecione...</option>
+            <option>Baixa</option>
+            <option>Média</option>
+            <option>Alta</option>
+            <option>Urgente</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Local / Setor / Sala *</label>
+        <input class="form-control" id="ch_local" placeholder="Ex: Sala 10, Secretaria, Diretoria...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Descrição Detalhada *</label>
+        <textarea class="form-control" id="ch_descricao" rows="4" placeholder="Descreva o problema com detalhes..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="fecharModal('modalChamado')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarChamado()">📤 Abrir Chamado</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: SOLICITAR NOTEBOOK -->
+<div class="modal-overlay" id="modalNotebook">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">💼 Solicitar Notebooks</span>
+      <button class="modal-close" onclick="fecharModal('modalNotebook')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Sala *</label>
+          <input class="form-control" id="nb_sala" placeholder="Ex: Sala 10">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Turma *</label>
+          <input class="form-control" id="nb_turma" placeholder="Ex: 9º A">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Data *</label>
+          <input class="form-control" type="date" id="nb_data">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Horário *</label>
+          <input class="form-control" type="time" id="nb_horario">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Quantidade de Notebooks *</label>
+        <input class="form-control" type="number" id="nb_quantidade" min="1" max="50" placeholder="Ex: 30">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Observações</label>
+        <textarea class="form-control" id="nb_observacoes" rows="3" placeholder="Alguma observação adicional..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="fecharModal('modalNotebook')">Cancelar</button>
+      <button class="btn btn-success" onclick="salvarNotebook()">📤 Enviar Solicitação</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: VER CHAMADO -->
+<div class="modal-overlay" id="modalVerChamado">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">📄 Detalhes do Chamado</span>
+      <button class="modal-close" onclick="fecharModal('modalVerChamado')">✕</button>
+    </div>
+    <div class="modal-body" id="detalhesChamado"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="fecharModal('modalVerChamado')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/dados.js"></script>
+<script src="js/solicitante.js"></script>
+</body>
+</html>

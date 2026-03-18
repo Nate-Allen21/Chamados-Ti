@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — HelpDesk TI</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1e3a5f 0%, #1a56db 60%, #0e9f6e 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-wrapper {
+      width: 100%;
+      max-width: 900px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+      margin: 16px;
+    }
+
+    .login-left {
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(10px);
+      padding: 48px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      color: #fff;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 40px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .brand-name {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-name span {
+      display: block;
+      font-size: 12px;
+      font-weight: 400;
+      opacity: 0.75;
+    }
+
+    .login-left h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      line-height: 1.2;
+    }
+
+    .login-left p {
+      font-size: 14px;
+      opacity: 0.8;
+      line-height: 1.6;
+      margin-bottom: 32px;
+    }
+
+    .feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .feature-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      opacity: 0.85;
+    }
+
+    .feature-list li span.icon {
+      width: 28px;
+      height: 28px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .login-right {
+      background: #fff;
+      padding: 48px 40px;
+    }
+
+    .login-right h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 6px;
+    }
+
+    .login-right p {
+      font-size: 13.5px;
+      color: #6b7280;
+      margin-bottom: 32px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #111827;
+      transition: all 0.15s;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .form-control:focus {
+      border-color: #1a56db;
+      box-shadow: 0 0 0 3px rgba(26,86,219,0.1);
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 11px;
+      background: #1a56db;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+      margin-top: 8px;
+    }
+
+    .btn-login:hover { background: #1e429f; }
+
+    .error-msg {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .demo-accounts {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .demo-accounts p {
+      font-size: 12px;
+      font-weight: 600;
+      color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+    }
+
+    .demo-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .demo-account {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .demo-account:hover { background: #f3f4f6; }
+
+    .demo-account .demo-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .demo-account .demo-role {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    .role-admin { background: #dbeafe; color: #1e40af; }
+    .role-tecnico { background: #d1fae5; color: #065f46; }
+    .role-solicitante { background: #fef3c7; color: #92400e; }
+
+    @media (max-width: 640px) {
+      .login-wrapper { grid-template-columns: 1fr; }
+      .login-left { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-wrapper">
+    <div class="login-left">
+      <div class="brand">
+        <div class="brand-icon">💻</div>
+        <div class="brand-name">
+          HelpDesk TI
+          <span>Sistema de Chamados Internos</span>
+        </div>
+      </div>
+
+      <h1>Organize seus chamados de TI com eficiência</h1>
+      <p>Uma plataforma completa para gerenciar solicitações, técnicos e entregas de notebooks.</p>
+
+      <ul class="feature-list">
+        <li>
+          <span class="icon">🎫</span>
+          Abertura e acompanhamento de chamados
+        </li>
+        <li>
+          <span class="icon">📊</span>
+          Dashboards em tempo real
+        </li>
+        <li>
+          <span class="icon">💼</span>
+          Controle de entrega de notebooks
+        </li>
+        <li>
+          <span class="icon">👥</span>
+          Múltiplos perfis de acesso
+        </li>
+      </ul>
+    </div>
+
+    <div class="login-right">
+      <h2>Bem-vindo de volta!</h2>
+      <p>Faça login para acessar o sistema</p>
+
+      <div class="error-msg" id="errorMsg">
+        ❌ Usuário ou senha incorretos. Tente novamente.
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Usuário</label>
+        <input type="text" class="form-control" id="inputUsuario" placeholder="Digite seu usuário" autocomplete="username">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Senha</label>
+        <input type="password" class="form-control" id="inputSenha" placeholder="Digite sua senha" autocomplete="current-password">
+      </div>
+
+      <button class="btn-login" onclick="fazerLogin()">Entrar →</button>
+
+      <div class="demo-accounts">
+        <p>Contas de demonstração (clique para preencher)</p>
+        <div class="demo-grid">
+          <div class="demo-account" onclick="preencherDemo('admin', '1234')">
+            <span class="demo-name">👤 admin / 1234</span>
+            <span class="demo-role role-admin">Administrador</span>
+          </div>
+          <div class="demo-account" onclick="preencherDemo('tecnico1', '1234')">
+            <span class="demo-name">🔧 tecnico1 / 1234</span>
+            <span class="demo-role role-tecnico">Técnico</span>
+          </div>
+          <div class="demo-account" onclick="preencherDemo('solicitante1', '1234')">
+            <span class="demo-name">📋 solicitante1 / 1234</span>
+            <span class="demo-role role-solicitante">Solicitante</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/dados.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administrador — HelpDesk TI</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">⚙️</div>
+      <div class="logo-text">HelpDesk TI <span>Painel Administrativo</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <p class="nav-section-title">Visão Geral</p>
+      <a class="nav-item active" onclick="mostrarAba('dashboard', this)">
+        <span class="nav-icon">📊</span> Dashboard
+      </a>
+      <p class="nav-section-title">Gestão</p>
+      <a class="nav-item" onclick="mostrarAba('chamados', this)">
+        <span class="nav-icon">🎫</span> Todos os Chamados
+      </a>
+      <a class="nav-item" onclick="mostrarAba('notebooks', this)">
+        <span class="nav-icon">💼</span> Solicitações de Notebook
+      </a>
+      <p class="nav-section-title">Usuários</p>
+      <a class="nav-item" onclick="mostrarAba('usuarios', this)">
+        <span class="nav-icon">👥</span> Usuários & Técnicos
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="avatarLetra">A</div>
+        <div class="user-details">
+          <div class="user-name" id="nomeUsuario">—</div>
+          <div class="user-role">Administrador</div>
+        </div>
+        <button class="btn-logout" onclick="logout()" title="Sair">⇥</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CONTEÚDO -->
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+      <div id="topbarActions"></div>
+    </div>
+
+    <div class="page-container">
+
+      <!-- ABA: DASHBOARD -->
+      <div id="aba-dashboard">
+        <div class="stats-grid" id="statsAdmin"></div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+          <div class="card">
+            <div class="card-header"><span class="card-title">🎫 Últimos Chamados</span></div>
+            <div class="table-wrapper">
+              <table>
+                <thead><tr><th>Protocolo</th><th>Título</th><th>Status</th></tr></thead>
+                <tbody id="tabelaUltimosChamados"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">💼 Últimas Solicitações NB</span></div>
+            <div class="table-wrapper">
+              <table>
+                <thead><tr><th>Protocolo</th><th>Sala</th><th>Status</th></tr></thead>
+                <tbody id="tabelaUltimosNb"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA: CHAMADOS -->
+      <div id="aba-chamados" style="display:none;">
+        <div class="filter-bar">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input class="form-control" id="buscaChamados" placeholder="Buscar..." oninput="renderizarChamados()">
+          </div>
+          <select class="form-control" id="filtroStatusCh" onchange="renderizarChamados()">
+            <option value="">Todos os status</option>
+            <option>Pendente</option><option>Em andamento</option><option>Finalizado</option>
+          </select>
+          <select class="form-control" id="filtroPrioridadeCh" onchange="renderizarChamados()">
+            <option value="">Todas as prioridades</option>
+            <option>Baixa</option><option>Média</option><option>Alta</option><option>Urgente</option>
+          </select>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">🎫 Todos os Chamados</span></div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Protocolo</th><th>Título</th><th>Solicitante</th>
+                  <th>Categoria</th><th>Prioridade</th><th>Status</th><th>Técnico</th><th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tabelaChamados"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA: NOTEBOOKS -->
+      <div id="aba-notebooks" style="display:none;">
+        <div class="card">
+          <div class="card-header"><span class="card-title">💼 Todas as Solicitações de Notebook</span></div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Protocolo</th><th>Solicitante</th><th>Sala</th>
+                  <th>Data</th><th>Qtd</th><th>Status</th><th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tabelaNotebooks"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA: USUÁRIOS -->
+      <div id="aba-usuarios" style="display:none;">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="mostrarTabUsuario('solicitantes', this)">👤 Solicitantes</button>
+          <button class="tab-btn" onclick="mostrarTabUsuario('tecnicos', this)">🔧 Técnicos</button>
+        </div>
+
+        <div id="tab-solicitantes" class="tab-content active">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">👤 Solicitantes Cadastrados</span>
+              <button class="btn btn-primary btn-sm" onclick="abrirModalCadastro('solicitante')">➕ Novo Solicitante</button>
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead><tr><th>Nome</th><th>Usuário</th><th>E-mail</th><th>Setor</th><th>Status</th><th>Ações</th></tr></thead>
+                <tbody id="tabelaSolicitantes"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-tecnicos" class="tab-content">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">🔧 Técnicos Cadastrados</span>
+              <button class="btn btn-primary btn-sm" onclick="abrirModalCadastro('tecnico')">➕ Novo Técnico</button>
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead><tr><th>Nome</th><th>Usuário</th><th>E-mail</th><th>Especialidade</th><th>Status</th><th>Ações</th></tr></thead>
+                <tbody id="tabelaTecnicos"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CADASTRO DE USUÁRIO -->
+<div class="modal-overlay" id="modalCadastro">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalCadastroTitulo">Cadastrar Usuário</span>
+      <button class="modal-close" onclick="fecharModal('modalCadastro')">✕</button>
+    </div>
+    <div class="modal-body" id="modalCadastroBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="fecharModal('modalCadastro')">Cancelar</button>
+      <button class="btn btn-primary" id="btnSalvarCadastro" onclick="salvarCadastro()">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ATRIBUIR TÉCNICO -->
+<div class="modal-overlay" id="modalAtribuir">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">👤 Atribuir Técnico ao Chamado</span>
+      <button class="modal-close" onclick="fecharModal('modalAtribuir')">✕</button>
+    </div>
+    <div class="modal-body" id="modalAtribuirBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="fecharModal('modalAtribuir')">Cancelar</button>
+      <button class="btn btn-primary" id="btnAtribuir" onclick="">💾 Atribuir</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CONFIRMAR EXCLUSÃO -->
+<div class="modal-overlay" id="modalConfirmar">
+  <div class="modal confirm-dialog">
+    <div class="modal-header">
+      <span class="modal-title">⚠️ Confirmar Exclusão</span>
+      <button class="modal-close" onclick="fecharModal('modalConfirmar')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="msgConfirmar" style="font-size:14px;">Tem certeza que deseja excluir?</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="fecharModal('modalConfirmar')">Cancelar</button>
+      <button class="btn btn-danger" id="btnConfirmarExcluir">🗑 Excluir</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/dados.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
